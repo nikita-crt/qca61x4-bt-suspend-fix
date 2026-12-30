@@ -51,7 +51,7 @@ sudo ./uninstall.sh
 
 Solución para laptops con chip Bluetooth **Qualcomm Atheros QCA61x4 (`0cf3:e300`)** cuyo Bluetooth desaparece después de suspender (`No default controller available`). Desactiva el `autosuspend` USB del chip mediante `udev` y agrega un hook de `systemd-sleep` que espera hasta 12 segundos a que el dispositivo vuelva a aparecer antes de recargar `btusb` y reiniciar `bluetooth`.
 
-> **Note:** Tested as a practical workaround; feedback across different kernels and laptop models is welcome via Issues/PRs.
+> **Verified on:** Lenovo IdeaPad Gaming 3 15ARH05 (82EY) · CachyOS · Linux `7.3.7-2-cachyos` (restores `0cf3:e300` and `hci0` firmware within ~1 second after deep suspend). Feedback across other kernels and laptop models is welcome via Issues/PRs.
 
 ## License
 
