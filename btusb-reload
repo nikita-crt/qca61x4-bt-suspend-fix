@@ -1,0 +1,29 @@
+#!/bin/sh
+# Workaround for Qualcomm Atheros QCA61x4 (0cf3:e300) Bluetooth disappearing
+# after suspend-to-RAM (deep sleep) on Linux.
+case "$1" in
+  pre)
+    modprobe -r btusb 2>/dev/null || true
+    ;;
+  post)
+    # Wait up to 12 seconds for 0cf3:e300 to re-enumerate on the USB bus
+    i=0
+    while [ "$i" -lt 12 ]; do
+      for d in /sys/bus/usb/devices/*; do
+        if [ -f "$d/idVendor" ] && [ -f "$d/idProduct" ]; then
+          if [ "$(cat "$d/idVendor")" = "0cf3" ] && [ "$(cat "$d/idProduct")" = "e300" ]; then
+            echo on > "$d/power/control" 2>/dev/null || true
+            modprobe btusb 2>/dev/null || true
+            systemctl try-restart bluetooth 2>/dev/null || true
+            exit 0
+          fi
+        fi
+      done
+      sleep 1
+      i=$((i + 1))
+    done
+    # Fallback: reload btusb anyway if enumeration took longer
+    modprobe btusb 2>/dev/null || true
+    systemctl try-restart bluetooth 2>/dev/null || true
+    ;;
+esac
